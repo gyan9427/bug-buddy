@@ -1,0 +1,66 @@
+{
+  "name": "bug-buddy",
+  "displayName": "Bug Buddy",
+  "description": "A playful code-quality companion: cartoon insects for your editor diagnostics.",
+  "version": "0.2.0",
+  "publisher": "local-dev",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/gyan9427/bug-buddy.git" },
+  "bugs": { "url": "https://github.com/gyan9427/bug-buddy/issues" },
+  "homepage": "https://github.com/gyan9427/bug-buddy#readme",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Linters"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "bugBuddy", "title": "Bug Buddy", "icon": "resources/activity.svg" }]
+    },
+    "views": {
+      "bugBuddy": [{ "type": "webview", "id": "bugBuddy.dashboard", "name": "Bug Buddy", "icon": "resources/activity.svg" }]
+    },
+    "commands": [
+      { "command": "bugBuddy.activate", "title": "Activate", "category": "Bug Buddy" },
+      { "command": "bugBuddy.deactivate", "title": "Deactivate", "category": "Bug Buddy" },
+      { "command": "bugBuddy.toggle", "title": "Toggle", "category": "Bug Buddy" },
+      { "command": "bugBuddy.analyzeFile", "title": "Analyze Active File", "category": "Bug Buddy" },
+      { "command": "bugBuddy.showIssues", "title": "Show Issues", "category": "Bug Buddy" },
+      { "command": "bugBuddy.clearDecorations", "title": "Clear Decorations", "category": "Bug Buddy" }
+    ],
+    "configuration": {
+      "title": "Bug Buddy",
+      "properties": {
+        "bugBuddy.enabled": { "type": "boolean", "default": true, "description": "Turn Bug Buddy on or off." },
+        "bugBuddy.insects.error": { "type": "integer", "default": 3, "minimum": 0, "maximum": 6, "description": "Insects per error." },
+        "bugBuddy.insects.warning": { "type": "integer", "default": 1, "minimum": 0, "maximum": 6, "description": "Insects per warning." },
+        "bugBuddy.insects.information": { "type": "integer", "default": 0, "minimum": 0, "maximum": 6, "description": "Insects per information diagnostic (drawn small and faint)." },
+        "bugBuddy.insects.hint": { "type": "integer", "default": 0, "minimum": 0, "maximum": 6, "description": "Insects per hint. At 0, hints are not listed either." },
+        "bugBuddy.insects.maxOnScreen": { "type": "integer", "default": 30, "minimum": 1, "maximum": 100, "description": "Most insects drawn at once. Counts stay accurate above this." },
+        "bugBuddy.animation.intensity": { "type": "string", "enum": ["off", "subtle", "normal", "playful"], "default": "normal", "description": "How lively the animations are. 'off' places insects without motion." },
+        "bugBuddy.sound.enabled": { "type": "boolean", "default": false, "description": "Play small chirps when bugs appear and get squashed." }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "npm run build",
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p media",
+    "test:unit": "node esbuild.js --tests && node --test dist-test/unit/*.test.js",
+    "test:integration": "npm run build && node esbuild.js --tests && node dist-test/integration/runTest.js",
+    "test": "npm run typecheck && npm run test:unit && npm run test:integration",
+    "package": "node esbuild.js --production && vsce package --no-dependencies",
+    "vscode:prepublish": "node esbuild.js --production"
+  },
+  "dependencies": { "gsap": "^3.14.2" },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.0",
+    "mocha": "^11.0.0",
+    "typescript": "^5.7.2"
+  }
+}

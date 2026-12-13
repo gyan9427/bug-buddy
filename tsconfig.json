@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "module": "commonjs", "target": "ES2022", "lib": ["ES2022"],
+    "types": ["node", "mocha"],
+    "strict": true, "noUnusedLocals": true, "noUnusedParameters": true,
+    "esModuleInterop": true, "skipLibCheck": true, "noEmit": true
+  },
+  "include": ["src", "test"],
+  "exclude": ["test/buggy"]
+}

@@ -1,0 +1,7 @@
+/* Bug: a misspelled property and an empty rule. */
+.title {
+  colr: red;
+}
+
+.unused {
+}

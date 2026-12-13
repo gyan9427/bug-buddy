@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-test/
+media/main.js
+media/main.js.map
+.vscode-test/
+*.vsix

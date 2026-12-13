@@ -1,0 +1,15 @@
+name: Bug report
+description: Something in Bug Buddy does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: And what you expected instead. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: input
+    attributes: { label: VS Code version and operating system }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Output channel \"Bug Buddy\" or screenshots" }

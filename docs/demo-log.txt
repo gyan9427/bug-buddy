@@ -1,0 +1,43 @@
+Demo A: clean workspace
+  mascot=idle, "All clear!", bugs=0
+  screenshot: docs/screenshots/a-clean.png
+Demo B: introduce an error
+  mascot=detecting, insects=3
+  screenshot: docs/screenshots/b1-detecting.png
+  screenshot: docs/screenshots/b2-flying.png
+  insects=3 [crawling,crawling,crawling], errors=1; editor squiggles={"error":1,"warning":0}, gutter marks=1
+  screenshot: docs/screenshots/b3-perched.png
+Demo C: multiple issues and navigation
+  bugs=4 (errors=3, warnings=1), insects=10
+  screenshot: docs/screenshots/c1-multiple.png
+    'spare' is declared but its value is never read. | warning · line 4:9 · ts
+    Cannot find name 'totl'. Did you mean 'total'? | error · line 9:10 · ts
+    Cannot find name 'percnt'. Did you mean 'percent'? | error · line 13:16 · ts
+    Cannot find name 'missingCart'. | error · line 17:30 · ts
+  clicking insect "error, line 17: Cannot find name 'missingCart'."; cursor before: Ln 1, Col 1
+  cursor after: Ln 17, Col 30
+  screenshot: docs/screenshots/c2-clicked-insect.png
+Demo D: resolve the issues
+  leaving: 10 insects, state=celebrating, mascot=celebrating
+  screenshot: docs/screenshots/d1-celebrating.png
+  screenshot: docs/screenshots/d2-returning.png
+  bugs=0, insects=0, "All clear!", gutter marks=0
+  screenshot: docs/screenshots/d3-all-clear.png
+Deactivate / activate from the sidebar
+  mascot=sleeping, badge=PAUSED, gutter marks=0
+  screenshot: docs/screenshots/e0-sleeping.png
+  re-activated: bugs=4, insects=10
+Demo E: hand-off to Claude Code
+  screenshot: docs/screenshots/e1-ask-claude.png
+  prompt (1211 characters) saved to docs/example-analysis-prompt.md; the extension sent it nowhere
+Show Issues and Settings
+  screenshot: docs/screenshots/f1-show-issues.png
+  screenshot: docs/screenshots/f2-settings.png
+Memory: up to 60 break/fix + off/on cycles, after forced GC
+  after  0 cycles: {"attachedElements":99,"domNodes":212,"listeners":32,"heapMB":1.7}
+  after 10 cycles: {"attachedElements":99,"domNodes":212,"listeners":32,"heapMB":1.7}
+  after 30 cycles: {"attachedElements":99,"domNodes":212,"listeners":32,"heapMB":1.8}
+  after 60 cycles: {"attachedElements":99,"domNodes":212,"listeners":32,"heapMB":1.8}
+Uncaught webview exceptions during the whole run: 0
+Recording: docs/demo.mp4 (804 frames)
+All demo steps completed.
