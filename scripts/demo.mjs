@@ -51,18 +51,27 @@ async function connect(url) {
       const { resolve, reject } = pending.get(message.id);
       pending.delete(message.id);
       message.error ? reject(new Error(message.error.message)) : resolve(message.result);
-    } else listeners.get(message.method)?.(message.params);
+    } else {
+      const listener = listeners.get(message.method);
+      if (typeof listener === 'function') listener(message.params);
+    }
   };
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     pending.set(++id, { resolve, reject });
     socket.send(JSON.stringify({ id, method, params }));
   });
-  const evaluate = async (expression) => {
-    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture: true });
+  const options = { returnByValue: true, awaitPromise: true, userGesture: true };
+  const unwrap = ({ result, exceptionDetails }) => {
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
     return result.value;
   };
-  return { send, evaluate, on: (method, fn) => listeners.set(method, fn), close: () => socket.close() };
+  const evaluate = async (expression) => unwrap(await send('Runtime.evaluate', { expression, ...options }));
+  /** Calls a function in the page, passing values as data so they never become part of the code. */
+  const call = async (functionDeclaration, ...args) => {
+    const { result } = await send('Runtime.evaluate', { expression: 'globalThis' });
+    return unwrap(await send('Runtime.callFunctionOn', { objectId: result.objectId, functionDeclaration, arguments: args.map((value) => ({ value })), ...options }));
+  };
+  return { send, evaluate, call, on: (method, fn) => listeners.set(method, fn), close: () => socket.close() };
 }
 
 async function target(match) {
@@ -114,8 +123,10 @@ async function mouseClick({ x, y }) {
 }
 /** A real mouse click on an element inside the sidebar. */
 async function clickInView(selector) {
-  const inner = await inView(`const e = d.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: 'nearest' });
-    const r = e.getBoundingClientRect(); const o = f.getBoundingClientRect(); return { x: o.x + r.x + r.width / 2, y: o.y + r.y + r.height / 2 };`);
+  const inner = await view.call(`function (selector) {
+    const f = document.getElementById('active-frame'); const e = f.contentDocument.querySelector(selector); e.scrollIntoView({ block: 'nearest' });
+    const r = e.getBoundingClientRect(); const o = f.getBoundingClientRect(); return { x: o.x + r.x + r.width / 2, y: o.y + r.y + r.height / 2 };
+  }`, selector);
   const outer = await page.evaluate(`(() => { const r = [...document.querySelectorAll('iframe.webview')].find((e) => e.offsetWidth).getBoundingClientRect(); return { x: r.x, y: r.y }; })()`);
   await mouseClick({ x: inner.x + outer.x, y: inner.y + outer.y });
 }
