@@ -1,5 +1,6 @@
 // Types and message contract shared by the extension host and the webview.
 // No vscode or DOM imports: both sides and the unit tests use this file.
+import type { SidebarAlert } from './security/protocol';
 
 export type Severity = 'error' | 'warning' | 'info' | 'hint';
 export type Intensity = 'off' | 'subtle' | 'normal' | 'playful';
@@ -49,10 +50,13 @@ export interface ViewState {
   maxInsects: number;
 }
 
-export type HostMessage = ViewState | { type: 'viewport'; top: number; bottom: number };
+export type HostMessage =
+  | ViewState
+  | { type: 'viewport'; top: number; bottom: number }
+  | { type: 'security'; alert: SidebarAlert | null };
 
 export type WebviewMessage =
-  | { type: 'ready' | 'activate' | 'deactivate' | 'analyze' | 'settings' | 'showIssues' }
+  | { type: 'ready' | 'activate' | 'deactivate' | 'analyze' | 'settings' | 'showIssues' | 'openRadar' }
   | { type: 'open'; id: string }
   | { type: 'error'; message: string }
   | { type: 'rendered'; issueIds: string[]; insects: number };
@@ -68,6 +72,7 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | undefined {
     case 'analyze':
     case 'settings':
     case 'showIssues':
+    case 'openRadar':
       return { type: m.type };
     case 'open':
       return typeof m.id === 'string' && m.id.length < 40 ? { type: 'open', id: m.id } : undefined;

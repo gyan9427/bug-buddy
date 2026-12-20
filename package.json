@@ -1,43 +1,205 @@
 {
   "name": "bug-buddy",
   "displayName": "Bug Buddy",
-  "description": "A playful code-quality companion: cartoon insects for your editor diagnostics.",
-  "version": "0.2.0",
+  "description": "A code-quality and security companion: cartoon insects for your editor diagnostics, and Node.js security alerts for your project.",
+  "version": "0.3.0",
   "publisher": "local-dev",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/gyan9427/bug-buddy.git" },
-  "bugs": { "url": "https://github.com/gyan9427/bug-buddy/issues" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gyan9427/bug-buddy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gyan9427/bug-buddy/issues"
+  },
   "homepage": "https://github.com/gyan9427/bug-buddy#readme",
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Other", "Linters"],
-  "activationEvents": ["onStartupFinished"],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Linters"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "viewsContainers": {
-      "activitybar": [{ "id": "bugBuddy", "title": "Bug Buddy", "icon": "resources/activity.svg" }]
+      "activitybar": [
+        {
+          "id": "bugBuddy",
+          "title": "Bug Buddy",
+          "icon": "resources/activity.svg"
+        }
+      ]
     },
     "views": {
-      "bugBuddy": [{ "type": "webview", "id": "bugBuddy.dashboard", "name": "Bug Buddy", "icon": "resources/activity.svg" }]
+      "bugBuddy": [
+        {
+          "type": "webview",
+          "id": "bugBuddy.dashboard",
+          "name": "Bug Buddy",
+          "icon": "resources/activity.svg"
+        }
+      ]
     },
     "commands": [
-      { "command": "bugBuddy.activate", "title": "Activate", "category": "Bug Buddy" },
-      { "command": "bugBuddy.deactivate", "title": "Deactivate", "category": "Bug Buddy" },
-      { "command": "bugBuddy.toggle", "title": "Toggle", "category": "Bug Buddy" },
-      { "command": "bugBuddy.analyzeFile", "title": "Analyze Active File", "category": "Bug Buddy" },
-      { "command": "bugBuddy.showIssues", "title": "Show Issues", "category": "Bug Buddy" },
-      { "command": "bugBuddy.clearDecorations", "title": "Clear Decorations", "category": "Bug Buddy" }
+      {
+        "command": "bugBuddy.activate",
+        "title": "Activate",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.deactivate",
+        "title": "Deactivate",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.toggle",
+        "title": "Toggle",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.analyzeFile",
+        "title": "Analyze Active File",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.showIssues",
+        "title": "Show Issues",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.clearDecorations",
+        "title": "Clear Decorations",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.openSecurityRadar",
+        "title": "Open Security Radar",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.refreshSecurityAdvisories",
+        "title": "Refresh Security Advisories",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.simulateSecurityAlert",
+        "title": "Simulate Node.js Security Alert",
+        "category": "Bug Buddy"
+      },
+      {
+        "command": "bugBuddy.clearSecurityNotifications",
+        "title": "Clear Security Notifications",
+        "category": "Bug Buddy"
+      }
     ],
     "configuration": {
       "title": "Bug Buddy",
       "properties": {
-        "bugBuddy.enabled": { "type": "boolean", "default": true, "description": "Turn Bug Buddy on or off." },
-        "bugBuddy.insects.error": { "type": "integer", "default": 3, "minimum": 0, "maximum": 6, "description": "Insects per error." },
-        "bugBuddy.insects.warning": { "type": "integer", "default": 1, "minimum": 0, "maximum": 6, "description": "Insects per warning." },
-        "bugBuddy.insects.information": { "type": "integer", "default": 0, "minimum": 0, "maximum": 6, "description": "Insects per information diagnostic (drawn small and faint)." },
-        "bugBuddy.insects.hint": { "type": "integer", "default": 0, "minimum": 0, "maximum": 6, "description": "Insects per hint. At 0, hints are not listed either." },
-        "bugBuddy.insects.maxOnScreen": { "type": "integer", "default": 30, "minimum": 1, "maximum": 100, "description": "Most insects drawn at once. Counts stay accurate above this." },
-        "bugBuddy.animation.intensity": { "type": "string", "enum": ["off", "subtle", "normal", "playful"], "default": "normal", "description": "How lively the animations are. 'off' places insects without motion." },
-        "bugBuddy.sound.enabled": { "type": "boolean", "default": false, "description": "Play small chirps when bugs appear and get squashed." }
+        "bugBuddy.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Turn Bug Buddy on or off."
+        },
+        "bugBuddy.insects.error": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Insects per error."
+        },
+        "bugBuddy.insects.warning": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Insects per warning."
+        },
+        "bugBuddy.insects.information": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Insects per information diagnostic (drawn small and faint)."
+        },
+        "bugBuddy.insects.hint": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Insects per hint. At 0, hints are not listed either."
+        },
+        "bugBuddy.insects.maxOnScreen": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Most insects drawn at once. Counts stay accurate above this."
+        },
+        "bugBuddy.animation.intensity": {
+          "type": "string",
+          "enum": [
+            "off",
+            "subtle",
+            "normal",
+            "playful"
+          ],
+          "default": "normal",
+          "description": "How lively the animations are. 'off' places insects without motion."
+        },
+        "bugBuddy.sound.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Play small chirps when bugs appear and get squashed."
+        },
+        "bugBuddy.security.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check for new Node.js security advisories and alert you. Contacts nodejs.org, raw.githubusercontent.com and services.nvd.nist.gov; nothing about your project is sent.",
+          "scope": "application"
+        },
+        "bugBuddy.security.pollingInterval": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 15,
+          "maximum": 1440,
+          "description": "Minutes between checks.",
+          "scope": "application"
+        },
+        "bugBuddy.security.minimumSeverity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "default": "high",
+          "description": "Lowest severity that raises an alert.",
+          "scope": "application"
+        },
+        "bugBuddy.security.autoAnimate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Let Bug Buddy walk in beside the editor for new alerts. Off: a normal VS Code notification.",
+          "scope": "application"
+        },
+        "bugBuddy.security.showUnaffectedAdvisories": {
+          "type": "boolean",
+          "default": true,
+          "description": "List advisories that do not affect this project. They never raise an alert.",
+          "scope": "application"
+        },
+        "bugBuddy.security.quietHours": {
+          "type": "string",
+          "default": "",
+          "pattern": "^$|^\\s*([01]?\\d|2[0-3]):[0-5]\\d\\s*-\\s*([01]?\\d|2[0-3]):[0-5]\\d\\s*$",
+          "description": "No alerts during these local hours, e.g. 22:00-07:00. Empty: off.",
+          "scope": "application"
+        }
       }
     }
   },
@@ -52,15 +214,36 @@
     "package": "node esbuild.js --production && vsce package --no-dependencies",
     "vscode:prepublish": "node esbuild.js --production"
   },
-  "dependencies": { "gsap": "^3.14.2" },
+  "dependencies": {
+    "gsap": "^3.14.2"
+  },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.10.0",
     "@types/vscode": "~1.85.0",
     "@vscode/test-electron": "^2.5.2",
-    "@vscode/vsce": "^3.2.1",
-    "esbuild": "^0.24.0",
-    "mocha": "^11.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.1",
+    "mocha": "^12.0.3",
     "typescript": "^5.7.2"
+  },
+  "keywords": [
+    "security",
+    "vulnerability",
+    "nodejs",
+    "cve",
+    "diagnostics",
+    "linter"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Bug Buddy reads project files to match advisories."
+    },
+    "virtualWorkspaces": false
+  },
+  "overrides": {
+    "minimatch": "11.0.10",
+    "glob": "14.0.6"
   }
 }

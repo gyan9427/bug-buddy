@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { GUTTER, INSECT_SIZE, Point, allocateInsects, layoutPerches, lineToY } from '../src/core/layout';
 import type { HostMessage, ViewIssue, ViewState, WebviewMessage } from '../src/core/protocol';
+import type { SidebarAlert } from '../src/core/security/protocol';
 import { INSECT_SVG, MASCOT_SVG } from './insects';
 
 declare function acquireVsCodeApi(): { postMessage(message: WebviewMessage): void };
@@ -28,11 +29,12 @@ let moodTimer: number | undefined;
 
 mascot.innerHTML = MASCOT_SVG;
 
-const send = (type: 'ready' | 'activate' | 'deactivate' | 'analyze' | 'settings' | 'showIssues') => vscode.postMessage({ type });
+const send = (type: 'ready' | 'activate' | 'deactivate' | 'analyze' | 'settings' | 'showIssues' | 'openRadar') => vscode.postMessage({ type });
 $('power').addEventListener('click', () => send(state?.active === false ? 'activate' : 'deactivate'));
 $('analyze').addEventListener('click', () => send('analyze'));
 $('settings').addEventListener('click', () => send('settings'));
 $('all').addEventListener('click', () => send('showIssues'));
+for (const id of ['security', 'radar']) $(id).addEventListener('click', () => send('openRadar'));
 
 const reducedMotion = () =>
   document.body.classList.contains('vscode-reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -368,6 +370,24 @@ function chirp(notes: number[]): void {
   });
 }
 
+// ---------- security alert ----------
+
+let alertTitle = '';
+function onSecurity(alert: SidebarAlert | null): void {
+  const button = $('security');
+  button.hidden = !alert;
+  if (!alert) {
+    alertTitle = '';
+    if (!moodTimer) setMascot(restingMascot());
+    return;
+  }
+  const more = alert.count > 1 ? ` (+${alert.count - 1} more)` : '';
+  button.className = `security-alert ${alert.severity}`;
+  button.textContent = `🛡 ${alert.simulated ? 'Demo: ' : ''}${alert.severity} Node.js alert: ${alert.title}${more}`;
+  if (alert.title !== alertTitle) setMascot('detecting', 1600);
+  alertTitle = alert.title;
+}
+
 // ---------- messages ----------
 
 // Surface webview failures in the Bug Buddy output channel instead of a hidden console.
@@ -409,6 +429,7 @@ function onState(next: ViewState): void {
 
 window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
   if (event.data.type === 'state') onState(event.data);
+  else if (event.data.type === 'security') onSecurity(event.data.alert);
   else if (event.data.type === 'viewport') renderViewport(event.data.top, event.data.bottom);
 });
 

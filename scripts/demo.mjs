@@ -27,7 +27,7 @@ fs.writeFileSync(path.join(temp, 'user', 'User', 'settings.json'), JSON.stringif
   'workbench.startupEditor': 'none', 'workbench.colorTheme': 'Default Dark Modern',
   'workbench.secondarySideBar.defaultVisibility': 'hidden', 'chat.disableAIFeatures': true,
   'editor.minimap.enabled': false, 'editor.fontSize': 15, 'window.commandCenter': false,
-  'extensions.ignoreRecommendations': true, 'git.enabled': false, 'update.mode': 'none', 'telemetry.telemetryLevel': 'off',
+  'extensions.ignoreRecommendations': true, 'git.enabled': false, 'update.mode': 'none', 'bugBuddy.security.enabled': false, 'telemetry.telemetryLevel': 'off',
 }));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

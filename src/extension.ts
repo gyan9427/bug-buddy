@@ -3,6 +3,7 @@ import { AnalysisProvider, ClaudeCodeHandoff } from './analysis';
 import type { Intensity, Issue, RawDiagnostic, Severity, ViewFile, ViewIssue, ViewState, WebviewMessage } from './core/protocol';
 import { IssueTracker } from './core/tracker';
 import { Decorations } from './decorations';
+import { SecurityApi, SecurityMonitor } from './security/monitor';
 import { BugBuddyView } from './view';
 
 /** Language servers republish while you type; wait for them to settle. */
@@ -44,6 +45,7 @@ function insectsFor(severity: Severity): number {
 
 /** Read-only window into the running extension, used by the integration tests. */
 export interface BugBuddyApi {
+  security: SecurityApi;
   snapshot(): {
     active: boolean;
     file: string | undefined;
@@ -74,6 +76,7 @@ class Controller implements vscode.Disposable {
   private readonly webviewErrors: string[] = [];
   private active = false;
   private decorationsCleared = false;
+  private readonly security: SecurityMonitor;
 
   constructor(private readonly context: vscode.ExtensionContext) {
     this.decorations = new Decorations(context.extensionUri);
@@ -81,9 +84,17 @@ class Controller implements vscode.Disposable {
     this.status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
     this.status.command = 'bugBuddy.toggle';
 
+    this.security = new SecurityMonitor(
+      context,
+      this.output,
+      () => config().get<Intensity>('animation.intensity', 'normal'),
+      (alert) => this.view.post({ type: 'security', alert }),
+    );
+
     const command = (name: string, run: () => unknown) => vscode.commands.registerCommand(`bugBuddy.${name}`, run);
     this.subscriptions.push(
       this.decorations,
+      this.security,
       this.output,
       this.view,
       this.status,
@@ -210,6 +221,10 @@ class Controller implements vscode.Disposable {
         this.added.clear();
         this.resolved.clear();
         this.render();
+        this.security.resendSidebar();
+        break;
+      case 'openRadar':
+        void this.security.openRadar();
         break;
       case 'activate':
         void this.setEnabled(true);
@@ -290,6 +305,7 @@ class Controller implements vscode.Disposable {
 
   api(): BugBuddyApi {
     return {
+      security: this.security.api(),
       snapshot: () => ({
         active: this.active,
         file: this.editor?.document.uri.toString(),

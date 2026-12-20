@@ -7,6 +7,7 @@ import * as path from 'path';
 const SUITES = [
   { suite: 'suite.js', folder: 'demo' },
   { suite: 'buggy.js', folder: 'test/buggy' },
+  { suite: 'security.js', folder: 'demo' },
 ];
 
 async function run(suite: string, folder: string): Promise<void> {
@@ -41,7 +42,9 @@ async function run(suite: string, folder: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  for (const { suite, folder } of SUITES) await run(suite, folder);
+  // BUG_BUDDY_SUITE runs one of them, so they can also be run side by side.
+  const only = process.env.BUG_BUDDY_SUITE;
+  for (const { suite, folder } of SUITES) if (!only || suite === `${only}.js`) await run(suite, folder);
 }
 
 main().catch((error) => {

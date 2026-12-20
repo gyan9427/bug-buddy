@@ -3,9 +3,9 @@
 [![CI](https://github.com/gyan9427/bug-buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/gyan9427/bug-buddy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-A playful code-quality companion for VS Code. It watches the diagnostics your language tools already produce and turns them into cartoon insects: a mascot in the sidebar notices a problem, scouts fly to its place on a map of the file, and they celebrate and go home when you fix it.
+A playful code-quality and security companion for VS Code. It does two things: [Security Radar](#security-radar) alerts you to new Node.js vulnerabilities and tells you whether your project is affected, and it watches the diagnostics your language tools already produce and turns them into cartoon insects: a mascot in the sidebar notices a problem, scouts fly to its place on a map of the file, and they celebrate and go home when you fix it.
 
-Everything runs locally. The extension makes no network requests and needs no API key or model.
+Code analysis runs locally and needs no API key or model. The one network feature is Security Radar, which downloads public Node.js security advisories and can be turned off.
 
 ![Bug Buddy demo](docs/demo.gif)
 
@@ -22,7 +22,7 @@ Detection covers any language that publishes VS Code diagnostics. It is tested w
 
 ## Run it
 
-Needs Node.js 20 or later (the demo script needs 22) and VS Code 1.85 or later.
+Needs Node.js 22.12 or later and VS Code 1.85 or later.
 
 ```bash
 npm install
@@ -34,8 +34,8 @@ Open this folder in VS Code and press **F5** ("Run Bug Buddy (demo workspace)").
 ## Package and install
 
 ```bash
-npm run package                                   # writes bug-buddy-0.2.0.vsix
-code --install-extension bug-buddy-0.2.0.vsix
+npm run package                                   # writes bug-buddy-0.3.0.vsix
+code --install-extension bug-buddy-0.3.0.vsix
 ```
 
 ## Commands
@@ -56,6 +56,36 @@ code --install-extension bug-buddy-0.2.0.vsix
 | `bugBuddy.insects.maxOnScreen` | 30 | Drawing cap; every bug gets one insect before any gets more |
 | `bugBuddy.animation.intensity` | `normal` | `off`, `subtle`, `normal`, `playful`. VS Code's reduce-motion setting forces `off` |
 | `bugBuddy.sound.enabled` | `false` | Short chirps |
+
+## Security Radar
+
+Watches Node.js security advisories. When a new one matters, Bug Buddy walks in beside your editor with a bubble; **Show me** opens the details. Closing the window marks it as seen, and the same advisory never interrupts twice.
+
+The security settings are user settings only, so a repository you open cannot switch your alerts off.
+
+**Commands:** Open Security Radar, Refresh Security Advisories, Simulate Node.js Security Alert, Clear Security Notifications.
+
+| Setting (`bugBuddy.security.`) | Default | |
+|---|---|---|
+| `enabled` | `true` | Background checks |
+| `pollingInterval` | `30` | Minutes, 15 to 1440 |
+| `minimumSeverity` | `high` | Lowest severity that alerts |
+| `autoAnimate` | `true` | Off: a plain VS Code notification |
+| `showUnaffectedAdvisories` | `true` | List advisories that do not affect you; they never alert |
+| `quietHours` | empty | e.g. `22:00-07:00` |
+
+**Sources:** the nodejs.org vulnerability feed, the markdown of each post (from the `nodejs/nodejs.org` repository), `nodejs/security-wg`, and NVD for CVSS scores. Nothing about your project is sent. No language model is involved.
+
+**Is my project affected?** The root of each workspace folder is read (`.nvmrc`, `.node-version`, `package.json` engines and volta, `Dockerfile`), and `node --version` is run from your home directory. An exact version in an affected range is *confirmed*; a range that allows one is *potential*. A patched local Node.js alone never counts as *not affected*.
+
+**Limits**
+
+- The window opens beside the editor: VS Code does not let extensions draw over code.
+- Each VS Code window checks on its own, so two windows can each announce a new advisory.
+- Advisories are parsed from prose. If nodejs.org changes its layout, fields show as unknown.
+- Only posts from the last 120 days (at most 8) are read, and only advisories under 30 days old alert.
+- NVD allows few anonymous requests, so CVSS scores arrive over several checks.
+- OSV is not queried. It mirrors the CVE records for Node.js itself.
 
 ## The AI workflow
 
@@ -103,7 +133,7 @@ See `docs/TEST_REPORT.md`, `docs/DEMO.md` and `docs/AUDIT.md`.
 
 ## Implemented and deferred
 
-**Implemented**: diagnostic tracking and deduplication; the eight states (idle, sleeping, detecting, flying, landing, crawling, celebrating, returning); decorations with gutter icons and hovers; click-to-navigate; six commands; severity, intensity and sound settings; Claude Code hand-off; VSIX packaging.
+**Implemented**: diagnostic tracking and deduplication; the eight states (idle, sleeping, detecting, flying, landing, crawling, celebrating, returning); decorations with gutter icons and hovers; click-to-navigate; ten commands; Node.js Security Radar; severity, intensity and sound settings; Claude Code hand-off; VSIX packaging.
 
 **Deferred**: an in-extension AI provider; insects for several files at once; persistence of issue ids across window reloads; VS Code for the Web; Marketplace publishing (needs a publisher id and an icon).
 

@@ -17,6 +17,7 @@ const configs = tests
         'test/integration/runTest.ts',
         'test/integration/suite.ts',
         'test/integration/buggy.ts',
+        'test/integration/security.ts',
       ],
       outdir: 'dist-test',
       outbase: 'test',
@@ -25,8 +26,8 @@ const configs = tests
       { ...node, entryPoints: ['src/extension.ts'], outfile: 'dist/extension.js' },
       {
         ...shared,
-        entryPoints: ['media/main.ts'],
-        outfile: 'media/main.js',
+        entryPoints: { main: 'media/main.ts', 'security/security-panel': 'media/security/panel.ts' },
+        outdir: 'media',
         platform: 'browser',
         format: 'iife',
         // Resolve gsap by path: a Yarn PnP manifest in any parent folder would

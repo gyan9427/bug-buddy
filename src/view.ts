@@ -53,7 +53,7 @@ export class BugBuddyView implements vscode.WebviewViewProvider, vscode.Disposab
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
 <link rel="stylesheet" href="${uri('style.css')}">
 <title>Bug Buddy</title>
 </head>
@@ -63,6 +63,7 @@ export class BugBuddyView implements vscode.WebviewViewProvider, vscode.Disposab
     <div class="copy" aria-live="polite"><strong id="mood">Waking up…</strong><p id="subline"></p></div>
     <span id="badge" class="badge">ACTIVE</span>
   </header>
+  <button id="security" class="security-alert" hidden></button>
   <section id="stage" class="stage" aria-label="Bug Buddy's home and a map of the active file">
     <div class="home"><div id="mascot" class="mascot" data-state="idle"></div></div>
     <div class="map-title"><span id="map-file">No file open</span><span class="hint">map of file</span></div>
@@ -78,6 +79,7 @@ export class BugBuddyView implements vscode.WebviewViewProvider, vscode.Disposab
   <div class="actions">
     <button id="power">Deactivate</button>
     <button id="analyze" class="secondary" title="Copies a prompt for Claude Code. The extension sends nothing.">Ask Claude Code</button>
+    <button id="radar" class="secondary">Security Radar</button>
     <button id="settings" class="secondary">Settings</button>
   </div>
   <section>
