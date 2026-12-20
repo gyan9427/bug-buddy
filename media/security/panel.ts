@@ -227,6 +227,8 @@ for (const id of ['refresh', 'settings', 'simulate'] as const) {
 }
 window.addEventListener('error', (event) => vscode.postMessage({ type: 'error', message: String(event.message).slice(0, 500) }));
 window.addEventListener('message', (event: MessageEvent<RadarHostMessage>) => {
+  // VS Code delivers the extension's messages under the webview's own origin.
+  if (event.origin !== window.origin) return;
   if (event.data.type === 'press') return $(event.data.button).click();
   state = event.data;
   document.body.dataset.motion = motion();

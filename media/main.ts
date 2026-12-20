@@ -428,6 +428,8 @@ function onState(next: ViewState): void {
 }
 
 window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
+  // VS Code delivers the extension's messages under the webview's own origin.
+  if (event.origin !== window.origin) return;
   if (event.data.type === 'state') onState(event.data);
   else if (event.data.type === 'security') onSecurity(event.data.alert);
   else if (event.data.type === 'viewport') renderViewport(event.data.top, event.data.bottom);
