@@ -8,6 +8,7 @@ node_modules/**
 .vscode/**
 .vscode-test/**
 media/*.ts
+media/security/*.ts
 media/tsconfig.json
 **/*.map
 esbuild.js

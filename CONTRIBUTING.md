@@ -30,7 +30,8 @@ This type-checks, runs the unit tests and runs the integration tests in a real V
 
 ## Ground rules
 
-- No network calls, API keys or model dependencies in the extension.
+- No API keys or model dependencies in the extension.
+- The only network calls are Security Radar's, to the public hosts listed in `src/security/fetch.ts`. Nothing about the user's code is sent.
 - Keep `src/core/` free of VS Code and DOM imports.
 - Every disposable is owned, and webview messages go through `parseWebviewMessage`.
 - Webview errors fail the tests. Do not silence them.

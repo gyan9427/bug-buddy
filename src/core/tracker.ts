@@ -10,6 +10,8 @@ const rangeKey = (d: RawDiagnostic) => `${d.line}:${d.character}:${d.endLine}:${
 const distance = (a: RawDiagnostic, b: RawDiagnostic) =>
   Math.abs(a.line - b.line) * 10_000 + Math.abs(a.character - b.character);
 
+const MAX_PAIRS = 10_000;
+
 /**
  * Gives diagnostics a stable identity. VS Code republishes the whole list for a
  * file on every change, so an issue is "the same" when severity, source, code and
@@ -27,19 +29,47 @@ export class IssueTracker {
     const unmatched = new Map<string, Issue[]>();
     for (const issue of this.byUri.get(uri) ?? []) {
       const key = fingerprint(issue);
-      unmatched.set(key, [...(unmatched.get(key) ?? []), issue]);
+      const group = unmatched.get(key);
+      if (group) group.push(issue);
+      else unmatched.set(key, [issue]);
     }
 
     const incoming = [...unique.values()];
     const matches = new Map<RawDiagnostic, Issue>();
-    // Closest pairs first, so two identical messages cannot swap identities.
-    const pairs = incoming.flatMap((d) => (unmatched.get(fingerprint(d)) ?? []).map((old) => ({ d, old })));
-    pairs.sort((a, b) => distance(a.d, a.old) - distance(b.d, b.old));
     const taken = new Set<Issue>();
-    for (const { d, old } of pairs) {
-      if (matches.has(d) || taken.has(old)) continue;
+    const pair = (d: RawDiagnostic, old: Issue) => {
+      if (matches.has(d) || taken.has(old)) return;
       matches.set(d, old);
       taken.add(old);
+    };
+    // Issues that did not move match directly, which is nearly all of them on a republish.
+    const unmoved = new Map([...unmatched.values()].flat().map((old) => [`${fingerprint(old)}@${rangeKey(old)}`, old]));
+    for (const d of incoming) {
+      const old = unmoved.get(`${fingerprint(d)}@${rangeKey(d)}`);
+      if (old) pair(d, old);
+    }
+    const moved = new Map<string, RawDiagnostic[]>();
+    for (const d of incoming) {
+      if (matches.has(d)) continue;
+      const key = fingerprint(d);
+      const group = moved.get(key);
+      if (group) group.push(d);
+      else moved.set(key, [d]);
+    }
+    for (const [key, group] of moved) {
+      const olds = (unmatched.get(key) ?? []).filter((old) => !taken.has(old));
+      if (group.length * olds.length > MAX_PAIRS) {
+        // Thousands of identical messages: pair in document order instead of comparing all of them.
+        const byPosition = (a: RawDiagnostic, b: RawDiagnostic) => a.line - b.line || a.character - b.character;
+        group.sort(byPosition);
+        olds.sort(byPosition);
+        for (let i = 0; i < Math.min(group.length, olds.length); i++) pair(group[i], olds[i]);
+        continue;
+      }
+      // Closest pairs first, so two identical messages cannot swap identities.
+      const pairs = group.flatMap((d) => olds.map((old) => ({ d, old })));
+      pairs.sort((a, b) => distance(a.d, a.old) - distance(b.d, b.old));
+      for (const { d, old } of pairs) pair(d, old);
     }
 
     const added: Issue[] = [];

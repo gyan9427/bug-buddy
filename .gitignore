@@ -3,5 +3,9 @@ dist/
 dist-test/
 media/main.js
 media/main.js.map
+media/security/security-panel.js
+media/security/security-panel.js.map
 .vscode-test/
 *.vsix
+.env
+.env.*
